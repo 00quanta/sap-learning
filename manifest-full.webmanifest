@@ -1,10 +1,10 @@
 {
-  "id": "./?full=1",
+  "id": "./full.html",
   "name": "SAP教材 全画面",
   "short_name": "SAP教材 全画面",
   "description": "SEのためのSAP S/4HANA 対話型教材（全画面の試用版）",
   "lang": "ja",
-  "start_url": "./?full=1",
+  "start_url": "./full.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#101828",
