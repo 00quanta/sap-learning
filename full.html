@@ -377,15 +377,17 @@ table.ref-b td:first-child{min-width:6em}
 @media (min-width:641px) and (max-width:980px){.today a{padding:12px 13px;font-size:14px}}
 html.full{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--barh:calc(58px + var(--sat));min-height:calc(100% + var(--sat));background:var(--desk);scroll-padding-top:calc(var(--barh) + 14px)}
 html.full.row{--barh:var(--sat)}
-html.full .bar{box-sizing:border-box;height:var(--barh);padding:var(--sat) calc(18px + var(--sar)) 0 calc(18px + var(--sal))}
+html.full .bar{box-sizing:border-box;height:var(--barh);margin:0 var(--sar) 0 var(--sal);padding:var(--sat) 18px 0}
 html.full.row .bar{align-items:flex-start;padding:calc(var(--sat)*.585 - 19px) 136px 0 22px}
 html.full.row .brand{height:38px}html.full.row .brand span{display:none}html.full.row .find{max-width:none}
-html.full .toc{top:var(--barh);height:calc(100dvh - var(--barh));padding-left:var(--sal);padding-bottom:calc(40px + var(--sab))}
+html.full .toc{top:var(--barh);height:calc(100dvh - var(--barh));left:var(--sal);padding-bottom:calc(40px + var(--sab))}
 html.full main{padding-left:calc(22px + var(--sal));padding-right:calc(22px + var(--sar));padding-bottom:calc(90px + var(--sab))}
 html.full .toast{bottom:calc(26px + var(--sab))}
 html.full .rail{scroll-margin-top:calc(var(--barh) + 8px)}
 html.full[data-theme=light] .bar{background:var(--form);border-color:var(--form)}html.full[data-theme=light] .brand,html.full[data-theme=light] .brand i{color:#fff;border-color:#fff}
-@media (max-width:640px){html.full .bar{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar))}html.full main{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--sar))}html.full .hits{top:calc(var(--barh) - 2px);left:calc(10px + var(--sal));right:calc(10px + var(--sar))}}
+html.full[data-theme=light] body:before,html.full[data-theme=light] body:after{content:"";position:fixed;top:0;bottom:0;z-index:29;background:var(--form)}
+html.full[data-theme=light] body:before{left:0;width:var(--sal)}html.full[data-theme=light] body:after{right:0;width:var(--sar)}
+@media (max-width:640px){html.full .bar{padding-left:10px;padding-right:10px}html.full main{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--sar))}html.full .hits{top:calc(var(--barh) - 2px);left:calc(10px + var(--sal));right:calc(10px + var(--sar))}}
 </style>
 </head>
 <body>
@@ -1148,7 +1150,7 @@ const Offline=(()=>{
     const sw=navigator.serviceWorker, had=!!sw.controller; sw.addEventListener('controllerchange',()=>{ if(!had) return; if(!APP&&!location.hash&&scrollY<40&&performance.now()<20000) location.reload(); else toast('教材が新しくなりました。次に開いたときに切り替わります'); });
     try{ const r=await sw.register('sw.js'); await sw.ready; show('ok'); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') r.update().catch(()=>{}); }); }catch(e){ show(had?'ok':'err'); } }
   return {start,line:()=>h('p.small.muted',{style:'margin:-34px 0 34px','data-off':'','aria-live':'polite'},text()),
-    hint:()=>Full.on?Full.box():IOS&&!APP?h('div.box.se',{style:'margin:26px 0 34px'},h('b.l',null,'はじめる前に'),h('p',{style:'margin:4px 0 0'},'ブラウザの共有メニューから「ホーム画面に追加」を選び、追加したアイコンから開いてください。全画面で開き、オフラインでも使えます。'),h('p',{style:'margin:10px 0 0'},'進捗は、ブラウザとホーム画面のアプリで別々に保存されます。ブラウザのまま使うと、しばらく開かなかったときに消えることがあります。')):''};
+    hint:()=>Full.on?Full.box():IOS&&!APP?h('div.box.se',{style:'margin:26px 0 34px'},h('b.l',null,'はじめる前に'),h('p',{style:'margin:4px 0 0'},'ブラウザの共有メニューから「ホーム画面に追加」を選び、追加したアイコンから開いてください。全画面で開き、オフラインでも使えます。'),h('p',{style:'margin:10px 0 0'},'進捗は、ブラウザとホーム画面のアプリで別々に保存されます。ブラウザのまま使うと、しばらく開かなかったときに消えることがあります。'),Full.duo()?Full.link():''):''};
 })();
  
 function hideBar(){ const bar=$('.bar'), mq=matchMedia('(max-width:980px)'); let y=scrollY, run=0;
@@ -1158,16 +1160,15 @@ function hideBar(){ const bar=$('.bar'), mq=matchMedia('(max-width:980px)'); let
   addEventListener('hashchange',()=>{ run=0; set(false); }); bar.addEventListener('focusin',()=>set(false)); mq.addEventListener('change',()=>set(false)); }
 
  
-const Full=(()=>{ const R=document.documentElement, on=R.classList.contains('full'), K='sap-full-layout'; let mode='row', probe=null; try{ mode=localStorage.getItem(K)||'row'; }catch(e){}
-  const inset=()=>{ if(!probe){ probe=h('div',{'aria-hidden':'true',style:'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding:var(--sat) var(--sar) var(--sab) var(--sal)'}); document.body.append(probe); } const c=getComputedStyle(probe); return ['Top','Right','Bottom','Left'].map(k=>Math.round(parseFloat(c['padding'+k])||0)); };
-  const fs=()=>document.fullscreenEnabled||document.webkitFullscreenEnabled;
-  const info=()=>{ const [t,r,b,l]=inset(); return `画面 ${innerWidth}×${innerHeight}（端末 ${screen.width}×${screen.height}）、余白 上${t} 右${r} 下${b} 左${l}、全画面機能 ${fs()?'あり':'なし'}`; };
-  const fit=()=>{ if(!on) return; const t=inset()[0]; R.classList.toggle('row',mode==='row'&&t>=60&&innerWidth>=600&&innerHeight>innerWidth); $$('[data-full]').forEach(e=>{ e.textContent=info()+(APP&&innerWidth>=600&&innerHeight>innerWidth&&t<60?'。上の帯まで広がっていません。この画面を撮って送ってください。':''); }); };
-  if(on) for(const e of ['resize','orientationchange','pageshow']) addEventListener(e,()=>{ fit(); setTimeout(fit,400); });
-  const box=()=>{ const p=(t,m)=>h('p',{style:`margin:${m} 0 0`},t);
-    if(!APP) return h('div.box.se',{style:'margin:26px 0 34px'},h('b.l',null,'全画面の試用版'),p('このページをホーム画面に追加すると、時計や電池の帯まで教材が広がるアイコンができます。いま使っているアイコンは、消さずに残してください。','4px'),p('追加する画面で、青いアイコンと「SAP教材 全画面」という名前になっていることを確かめてください。進捗は、いまのアイコンとは別に保存されます。','10px'));
-    return h('div.box.se',{style:'margin:26px 0 34px'},h('b.l',null,'表示の試し'),p('上のバーの位置を切り替えて、見やすさを比べてください。','4px'),h('div',{style:'margin-top:12px;display:flex;flex-wrap:wrap;gap:10px'},seg([['row','時計と同じ行'],['below','時計の下']],mode,v=>{ mode=v; try{ localStorage.setItem(K,v); }catch(e){} fit(); }),fs()?btn('全画面にする',()=>{ const f=R.requestFullscreen||R.webkitRequestFullscreen; try{ const q=f.call(R); q&&q.catch&&q.catch(e=>toast('全画面にできませんでした：'+(e.message||e.name))); }catch(e){ toast('全画面にできませんでした：'+(e.message||e.name)); } }):''),h('p.small.muted',{style:'margin:12px 0 0','data-full':''},(setTimeout(fit,0),info()))); };
-  return {on,fit,box,row:()=>R.classList.contains('row')};
+const Full=(()=>{ const R=document.documentElement, on=R.classList.contains('full'); let probe=null;
+  const top=()=>{ if(!probe){ probe=h('div',{'aria-hidden':'true',style:'position:fixed;top:0;left:0;width:1px;height:var(--sat);visibility:hidden;pointer-events:none'}); document.body.append(probe); } return probe.getBoundingClientRect().height; };
+  const PH=['コード、テーブル、エラー番号、用語を検索','コード、テーブル、用語を検索','コード、用語を検索','用語を検索'];
+  const fit=()=>{ if(on) R.classList.toggle('row',innerWidth>=600&&innerHeight>innerWidth&&top()>=60); const i=$('#q'), w=i.clientWidth-44, f=parseFloat(getComputedStyle(i).fontSize); i.placeholder=PH.find(t=>t.length*f<=w)||'検索'; };
+  for(const e of ['resize','orientationchange','pageshow']) addEventListener(e,()=>{ fit(); setTimeout(fit,400); });
+  const p=(m,...c)=>h('p',{style:`margin:${m} 0 0`},...c);
+  return {on,fit,row:()=>R.classList.contains('row'),duo:()=>screen.width===466&&screen.height===678,
+    link:()=>p('10px','iPhone Duoでは、',h('a',{href:'full.html'},'全画面版'),'を開いて追加してください。上のバーが時計や電池と同じ行に並びます。'),
+    box:()=>APP?'':h('div.box.se',{style:'margin:26px 0 34px'},h('b.l',null,'全画面版'),p('4px','このページをホーム画面に追加すると、上のバーが時計や電池と同じ行に並びます。iPhone Duo用です。'),p('10px','進捗は、ブラウザやほかのアイコンとは別に保存されます。'))};
 })();
 
 /* sim */
