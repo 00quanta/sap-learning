@@ -372,6 +372,8 @@ table.ref-b td:first-child{min-width:6em}
   .ref-b td:nth-child(3){color:var(--ink2);margin:3px 0}
   table.ref-w td:nth-child(2),table.ref-w td:nth-child(3){display:inline;color:var(--ink2);font-size:14px;margin-right:12px}
 }
+@media (max-width:980px){.bar{transition:transform .22s ease}.bar.up{transform:translateY(-101%)}}
+.tint{position:fixed;top:0;left:0;right:0;height:12px;z-index:29;background-color:var(--desk);-webkit-background-clip:text;background-clip:text}
 </style>
 </head>
 <body>
@@ -1136,6 +1138,12 @@ const Offline=(()=>{
   return {start,line:()=>h('p.small.muted',{style:'margin:-34px 0 34px','data-off':'','aria-live':'polite'},text()),
     hint:()=>IOS&&!APP?h('div.box.se',{style:'margin:26px 0 34px'},h('b.l',null,'はじめる前に'),h('p',{style:'margin:4px 0 0'},'ブラウザの共有メニューから「ホーム画面に追加」を選び、追加したアイコンから開いてください。全画面で開き、オフラインでも使えます。'),h('p',{style:'margin:10px 0 0'},'進捗は、ブラウザとホーム画面のアプリで別々に保存されます。ブラウザのまま使うと、しばらく開かなかったときに消えることがあります。')):''};
 })();
+ 
+function hideBar(){ const bar=$('.bar'), mq=matchMedia('(max-width:980px)'); let y=scrollY, run=0;
+  if(IOS&&APP) document.body.append(h('div.tint',{'aria-hidden':'true'}));  
+  const set=v=>bar.classList.toggle('up',v), stay=()=>!mq.matches||scrollY<90||$('.toc').classList.contains('open')||document.activeElement===$('#q');
+  addEventListener('scroll',()=>{ const n=Math.min(Math.max(0,scrollY),Math.max(0,document.documentElement.scrollHeight-innerHeight)), d=n-y; y=n; if(!d) return; if(stay()){ run=0; set(false); return; } run=Math.sign(d)===Math.sign(run)?run+d:d; if(run>30) set(true); else if(run<-14) set(false); },{passive:true});
+  addEventListener('hashchange',()=>{ run=0; set(false); }); bar.addEventListener('focusin',()=>set(false)); mq.addEventListener('change',()=>set(false)); }
 
 /* sim */
 const W={};
@@ -1541,7 +1549,7 @@ function applyTheme(){ const p=Store.d.prefs.theme; const dark=p?p==='dark':matc
 function route(){ closePop(); const [k,...a]=location.hash.replace(/^#\/?/,'').split('/').map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } }); const m=h('div.page'); $('main').replaceChildren(m); document.title='一枚の伝票から学ぶ SAP'; (P[k&&k[0]!=='_'&&P[k]?k:'home'])(m,...a); toc(); $('.toc').classList.remove('open'); $('#menu').setAttribute('aria-expanded','false'); }
 addEventListener('hashchange',()=>{ route(); scrollTo(0,0); $('main').focus({preventScroll:true}); });
 function boot(){ applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme); $('#theme').onclick=()=>{ Store.d.prefs.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'; Store.save(); applyTheme(); }; $('#menu').onclick=()=>{ const o=$('.toc').classList.toggle('open'); $('#menu').setAttribute('aria-expanded',String(o)); }; setupSearch(); route(); const c=$('.toc [aria-current]'); c&&c.scrollIntoView({block:'center'}); if(!Store.persistent) toast('この開き方では、タブを閉じると進捗が消えます'); }
-boot(); Offline.start();
+boot(); Offline.start(); hideBar();
 </script>
 </body>
 </html>
