@@ -387,6 +387,7 @@ html.full .rail{scroll-margin-top:calc(var(--barh) + 8px)}
 html.full[data-theme=light] .bar{background:var(--form);border-color:var(--form)}html.full[data-theme=light] .brand,html.full[data-theme=light] .brand i{color:#fff;border-color:#fff}
 html.full[data-theme=light] body:before,html.full[data-theme=light] body:after{content:"";position:fixed;top:0;bottom:0;z-index:29;background:var(--form)}
 html.full[data-theme=light] body:before{left:0;width:var(--sal)}html.full[data-theme=light] body:after{right:0;width:var(--sar)}
+html.full.row.read[data-theme=light] body:after{bottom:auto;width:132px;height:var(--sat);border-radius:0 0 0 14px}
 @media (max-width:640px){html.full .bar{padding-left:10px;padding-right:10px}html.full main{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--sar))}html.full .hits{top:calc(var(--barh) - 2px);left:calc(10px + var(--sal));right:calc(10px + var(--sar))}}
 </style>
 </head>
@@ -1155,7 +1156,7 @@ const Offline=(()=>{
  
 function hideBar(){ const bar=$('.bar'), mq=matchMedia('(max-width:980px)'); let y=scrollY, run=0;
   Full.fit(); if(IOS&&APP&&!Full.on) document.body.append(h('div.tint',{'aria-hidden':'true'}));  
-  const set=v=>bar.classList.toggle('up',v), stay=()=>!mq.matches||scrollY<90||Full.row()||$('.toc').classList.contains('open')||document.activeElement===$('#q');
+  const set=v=>{ bar.classList.toggle('up',v); document.documentElement.classList.toggle('read',v); }, stay=()=>!mq.matches||scrollY<90||$('.toc').classList.contains('open')||document.activeElement===$('#q');
   addEventListener('scroll',()=>{ const n=Math.min(Math.max(0,scrollY),Math.max(0,document.documentElement.scrollHeight-innerHeight)), d=n-y; y=n; if(!d) return; if(stay()){ run=0; set(false); return; } run=Math.sign(d)===Math.sign(run)?run+d:d; if(run>30) set(true); else if(run<-14) set(false); },{passive:true});
   addEventListener('hashchange',()=>{ run=0; set(false); }); bar.addEventListener('focusin',()=>set(false)); mq.addEventListener('change',()=>set(false)); }
 
@@ -1166,7 +1167,7 @@ const Full=(()=>{ const R=document.documentElement, on=R.classList.contains('ful
   const fit=()=>{ if(on) R.classList.toggle('row',innerWidth>=600&&innerHeight>innerWidth&&top()>=60); const i=$('#q'), w=i.clientWidth-44, f=parseFloat(getComputedStyle(i).fontSize); i.placeholder=PH.find(t=>t.length*f<=w)||'検索'; };
   for(const e of ['resize','orientationchange','pageshow']) addEventListener(e,()=>{ fit(); setTimeout(fit,400); });
   const p=(m,...c)=>h('p',{style:`margin:${m} 0 0`},...c);
-  return {on,fit,row:()=>R.classList.contains('row'),duo:()=>screen.width===466&&screen.height===678,
+  return {on,fit,duo:()=>screen.width===466&&screen.height===678,
     link:()=>p('10px','iPhone Duoでは、',h('a',{href:'full.html'},'全画面版'),'を開いて追加してください。上のバーが時計や電池と同じ行に並びます。'),
     box:()=>APP?'':h('div.box.se',{style:'margin:26px 0 34px'},h('b.l',null,'全画面版'),p('4px','このページをホーム画面に追加すると、上のバーが時計や電池と同じ行に並びます。iPhone Duo用です。'),p('10px','進捗は、ブラウザやほかのアイコンとは別に保存されます。'))};
 })();
